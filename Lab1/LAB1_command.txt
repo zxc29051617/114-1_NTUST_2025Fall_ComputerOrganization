@@ -1,0 +1,43 @@
+# 1
+#cd to asmcode
+riscv-gcc -march=rv32i -mabi=ilp32 -nostdlib -T bare.ld fibo_iteration.s -o fibo_iteration
+
+riscv-objdump -d fibo_iteration
+
+spike -l --isa=rv32i fibo_iteration
+
+spike -d --isa=rv32i fibo_iteration
+reg 0
+pc 0
+
+# 2
+riscv-gcc -march=rv32i -mabi=ilp32 -nostdlib -T bare.ld fibo_recursion.s -o fibo_recursion
+riscv-objdump -d fibo_recursion
+spike -l --isa=rv32i fibo_recursion
+spike -d --isa=rv32i fibo_recursion
+
+# 3
+# cd to ALU
+vcs testbench.v ALU.v -full64 -R -debug_access+all +v2k
+
+# cd to CPU
+vcs Test_Bench.v Simple_Single_CPU.v -full64 -R -debug_access+all +v2k +define+TB1
+
+# To see the waveform by .fsdb
+nWave &
+
+# Systhesis
+dc_shell
+source run.tcl
+
+# 4
+# cd to asmcode
+riscv-objcopy -O verilog -j .text -j .data --reverse-bytes=4 fibo_iteration fibo_iteration.bin
+python3 bin_converse.py fibo_iteration.bin
+
+# cd to CPU
+# copy fibo_iteration.bin to CPU
+cp ../asmcode/fibo_iteration.bin .
+
+# Use TB2
+vcs Test_Bench.v Simple_Single_CPU.v -full64 -R -debug_access+all +v2k +define+TB2
