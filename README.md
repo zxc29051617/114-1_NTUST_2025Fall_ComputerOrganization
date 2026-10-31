@@ -1,72 +1,45 @@
-# 114-1_NTUST_2025Fall_ComputerOrganization
-RISC-V CPU Design and Verification: From Single-Cycle to Pipelined
-這份專案是 國立臺灣科技大學 計算機組織 (Computer Organization) 課程的實作成果。
-專案內容包含基於 RISC-V 指令集架構 (ISA) 的處理器設計、驗證與合成。
+# NTUST Computer Organization 2025 Fall
 
-專案分為兩個主要部分：
+這個 repository 收錄臺科大 114-1 計算機組織（阮聖彰老師）課程的講義與兩個實驗：以 RISC-V 為基礎，
+從單週期 CPU 做到五階段管線化 CPU。
 
-Lab 1: 實作單週期 (Single-Cycle) CPU 並完成組合語言程式的軟硬體整合測試。
+## 專案結構
 
-Lab 2: 將架構升級為五階段管線化 (5-Stage Pipelined) CPU，處理各類 Hazards，並擴充客製化指令 SWAI。
+```text
+.
+├── README.md
+├── L0 ... L5 *.pdf       # 課程講義
+├── RISCV_CARD.pdf        # RISC-V 指令表
+├── Lab1/                 # 單週期 CPU 與組合語言
+└── Lab2/                 # 五階段管線化 CPU 與自訂指令 SWAI
+```
 
-Development Environment
-ISA: RISC-V (RV32I Subset)
+## 開發環境
 
-HDL: Verilog
+- ISA：RISC-V（RV32I 子集）
+- HDL：Verilog
+- 模擬與除錯：Synopsys VCS、Verdi
+- 合成：Synopsys Design Compiler
+- 軟體驗證：Spike
 
-Simulation: Synopsys VCS
+## Lab 1：單週期 CPU 與組合語言
 
-Waveform Debug: Verdi
+題目說明：[`Lab1/1141_LAB_1.docx`](Lab1/1141_LAB_1.docx)、[`Lab1/1141_LAB1.pptx`](Lab1/1141_LAB1.pptx)  
+報告：[`Lab1/NTU-r13945041_LAB1/Report.pdf`](Lab1/NTU-r13945041_LAB1/Report.pdf)
 
-Synthesis: Synopsys Design Compiler
+- 用 RISC-V 組合語言寫 Fibonacci 的迴圈版與遞迴版（`Asmcode/`）。迴圈版因為硬體不支援 `blt`，改用 `slt` 搭配 `beq`；
+  遞迴版處理 `sp` 與 `ra` 的保存與恢復。
+- 用 Verilog 實作單週期 CPU（`Verilog/`），以 VCS 通過 testbench，並把迴圈版 Fibonacci 轉成機器碼放到 CPU 上執行。
+- 用 Design Compiler 合成，critical path 滿足時序（slack > 0）。
 
-Software Verification: Spike Simulator
+組合語言的編譯與 Spike 模擬指令在 [`Lab1/LAB1_command.txt`](Lab1/LAB1_command.txt)。
 
-Lab 1: Single-Cycle CPU & Assembly Programming
-本階段目標為建立對 RISC-V 架構的基礎認識，並完成從「軟體演算法」到「硬體電路執行」的完整驗證流程。
+## Lab 2：五階段管線化 CPU
 
-1. RISC-V Assembly Implementation
-實作了兩種版本的Fibonacci Sequence計算程式：
+題目說明：[`Lab2/1141_LAB_2.docx`](Lab2/1141_LAB_2.docx)、[`Lab2/1141_LAB2.pptx`](Lab2/1141_LAB2.pptx)  
+報告：[`Lab2/NTU-r13945041_LAB2/Report.pdf`](Lab2/NTU-r13945041_LAB2/Report.pdf)
 
-Iterative Approach: 針對未支援 blt 的硬體限制，改用 slt 搭配 beq 實現迴圈控制。
-
-Recursive Approach: 實作遞迴邏輯，正確處理 Stack Pointer (sp) 與 Return Address (ra) 的保存與恢復，驗證 Function Call Convention。
-
-2. RTL Verification & Synthesis
-RTL Simulation: 使用 VCS 驗證 Single-Cycle CPU 行為，通過 TestBench (TB1) 所有測資。
-
-Hardware Integration: 將自行撰寫的 Iterative Fibonacci 組合語言轉為機器碼，作為 TestBench (TB2) 輸入，成功在硬體上執行並算出正確結果。
-
-Logic Synthesis: 使用 Design Compiler 進行合成，確認 Critical Path 滿足時序要求 (Slack > 0)。
-
-Lab 2: Pipelined CPU & Instruction Extension
-本階段將 CPU 架構升級為 Pipelined 版本，以提升指令吞吐量 (Throughput)，並分析新增指令對 Area 與 Timing 的影響。
-
-1. 5-Stage Pipelined Architecture
-將執行流程切割為 IF, ID, EX, MEM, WB 五個階段，並解決了 Pipeline 帶來的 Hazards：
-
-Structure Hazard: 分離指令記憶體 (IM) 與資料記憶體 (DM)。
-
-Data Hazard: 實作 Forwarding Unit 解決 RAW 相依性；針對 Load-Use case 實作 Stalling 機制。
-
-
-Control Hazard: 處理 Branch 指令帶來的控制流問題 。
-+1
-
-2. Custom Instruction: SWAI
-為了優化特定的記憶體存取模式（如陣列遍歷），擴充了指令集，新增 SWAI (Store Word + Add Immediate) 指令。
-
-功能: 將 Store Word 與 Add Immediate 合併為單一指令。
-
-
-優點: 減少指令總數 (Instruction Count, IC)，提升程式碼密度與執行效能 。
-
-代價: 增加硬體解碼與 ALU 複雜度。
-
-3. Synthesis & Performance Analysis
-根據 Design Compiler 的報告分析 ：
-+2
-
-Area Trade-off: 導入 SWAI 後，Total Cell Area 由約 184.6k 增加至 194.0k，面積增加約 5%。
-
-Timing: 在 Clock Cycle Time = 10.0ns 的條件下，Slack 為 0.00ns (MET)，確認設計滿足時序收斂。
+- 把 CPU 分成 IF、ID、EX、MEM、WB 五個階段（`Pipelined_CPU.v`、`Pipe_Reg.v`）。
+- 處理 hazards：指令與資料記憶體分開（structure hazard）、forwarding 與 load-use stall（data hazard）、branch（control hazard）。
+- 新增自訂指令 SWAI（Store Word + Add Immediate），把 store word 與 add immediate 合成一個指令，減少陣列走訪時的指令數。
+- 合成結果：加入 SWAI 後，面積由約 184.6k 增加到 194.0k（約 5%）；clock 週期 10 ns 時 slack 為 0，滿足時序。
