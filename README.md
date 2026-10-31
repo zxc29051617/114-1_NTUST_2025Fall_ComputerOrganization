@@ -8,8 +8,7 @@
 ```text
 .
 ├── README.md
-├── L0 ... L5 *.pdf       # 課程講義
-├── RISCV_CARD.pdf        # RISC-V 指令表
+├── lectures/             # 課程講義與 RISC-V 指令表
 ├── Lab1/                 # 單週期 CPU 與組合語言
 └── Lab2/                 # 五階段管線化 CPU 與自訂指令 SWAI
 ```
