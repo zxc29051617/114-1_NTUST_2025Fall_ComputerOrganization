@@ -1,14 +1,15 @@
 # NTUST Computer Organization 2025 Fall
 
-這個 repository 收錄臺科大 114-1 計算機組織（阮聖彰老師）課程的講義與兩個實驗：以 RISC-V 為基礎，
+這個 repository 收錄臺科大 114-1 計算機組織（阮聖彰老師）課程的兩個實驗：以 RISC-V 為基礎，
 從單週期 CPU 做到五階段管線化 CPU。
+
+> 課程講義屬於授課老師，沒有收錄在這個 repository。
 
 ## 專案結構
 
 ```text
 .
 ├── README.md
-├── lectures/             # 課程講義與 RISC-V 指令表
 ├── Lab1/                 # 單週期 CPU 與組合語言
 └── Lab2/                 # 五階段管線化 CPU 與自訂指令 SWAI
 ```
